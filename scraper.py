@@ -1,93 +1,85 @@
 import csv
-import base64
-import os
 import requests
 import pymysql
 import pymongo
+import numpy as np
+import urllib3
+from utils.facial_recognition_module import get_face_encoding
 
-sql_db = pymysql.connect(
-    host="localhost",
-    user="root",
-    password="CHANGE_ME",
-    database="arena"
-)
-sql_cur = sql_db.cursor()
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-m_client = pymongo.MongoClient("mongodb://localhost:27017")
-pfp_bucket = m_client["arena"]["profile_images"]
+def get_mysql():
+    return pymysql.connect(
+        host="localhost",
+        user="root",
+        password="CHANGE_ME",
+        database="arena",
+        cursorclass=pymysql.cursors.DictCursor
+    )
 
+def get_mongo():
+    m_client = pymongo.MongoClient("mongodb://localhost:27017")
+    return m_client["arena"]["profile_images"]
 
-try:
-    sql_cur.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            uid VARCHAR(255) PRIMARY KEY,
-            name VARCHAR(255),
-            elo_rating INT DEFAULT 1200,
-            is_online BOOLEAN DEFAULT FALSE
-        );
-    """)
-    sql_db.commit()
-    print("MySQL schema initialized. ")
-except Exception as init_err:
-    print(f"Schema error: {init_err}")
+def scrape_and_encode():
+    print("Starting scraper and pre-computing encodings...")
+    
+    try:
+        sql_db = get_mysql()
+        sql_cur = sql_db.cursor()
+        pfp_bucket = get_mongo()
+    except Exception as e:
+        print(f"Database connection failed: {e}")
+        return
 
-
-
-
-print("established connection successfully, starting scrapping\n")
-
-with open("batch_data.csv", "r", newline="") as f:
-    data_reader = csv.DictReader(f)
-
-    for record in data_reader:
-        sid = record["uid"]
-        sname = record["name"]
-        
-
-        buff=record["website_url"].strip()
-        if not buff.startswith("http"):
-            buff="https://" + buff
-        target_url = buff.rstrip("/") + "/images/pfp.jpg"
-
-        try:
-            req = requests.get(target_url, timeout=14)
-            if req.status_code != 200:
-                print(f"Skipping {sid}: {req.status_code}")
-                continue
-
-            encoded_img = base64.b64encode(req.content).decode("utf-8")
+    try:
+        with open('batch_data.csv', mode='r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
             
-        except Exception as error:
-            print(f"Connection issue with {sid}: {error}")
-            continue
+            for record in reader:
+                uid = record['uid']
+                name = record.get('name', f"Student {uid}") 
+                
+                try:
+                    sql_cur.execute(
+                        "INSERT IGNORE INTO users (uid, name, is_online) VALUES (%s, %s, FALSE)",
+                        (uid, name)
+                    )
+                    sql_db.commit()
+                except Exception as e:
+                    print(f"MySQL error for {uid}: {e}")
+                target_url = "https://" + record["website_url"].rstrip("/") + "/images/pfp.jpg"
+                
+                try:
 
-        try:
- 
-            sql_cur.execute(
-                "INSERT IGNORE INTO users (uid, name) VALUES (%s, %s)",
-                (sid, sname)
-            )
-            sql_db.commit()
-        except Exception as sqlerror:
-            print(f"MySQL fail for {sid}: {sqlerror}")
-            continue
+                    req = requests.get(target_url, timeout=14, verify=False)
+                    
+                    if req.status_code == 200:
+                        image_bytes = req.content
+                        encoding = get_face_encoding(image_bytes)
+                        
+                        if encoding is not None:
+                            encoding_list = encoding.tolist()
+                            
+                            pfp_bucket.update_one(
+                                {"uid": uid}, 
+                                {"$set": {"encoding": encoding_list}}, 
+                                upsert=True
+                            )
+                            print(f"Successfully encoded and saved: {uid}")
+                        else:
+                            print(f"Skipping {uid}: No face detected in image")
+                    else:
+                        print(f"Connection issue with {uid}: HTTP {req.status_code}")
+                        
+                except Exception as e:
+                    print(f"Connection issue with {uid}: {e}")
+                    
+    except FileNotFoundError:
+        print("Error: batch_data.csv not found in the project folder.")
+    finally:
+        sql_db.close()
+        print("completed scrapping")
 
-
-        try:
-
-            pfp_bucket.update_one(
-                {"uid": sid},
-                {"$set": {"uid": sid, "image": encoded_img}},
-                upsert=True
-            )
-            print(f"Successfully processed: {sname} ({sid})")
-        except Exception as mongoerror:
-            print(f"Mongo storage error for {sid}: {mongoerror}")
-            continue
-
-
-sql_cur.close()
-sql_db.close()
-m_client.close()
-
-print("\ncompleted scrapping")
+if __name__ == "__main__":
+    scrape_and_encode()
