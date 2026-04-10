@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Arena — Biometric Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:      #080a0f;
+      --surface: #0e1118;
+      --card:    #13171f;
+      --border:  #1e2433;
+      --accent:  #5b6ef5;
+      --accent2: #8b9cf7;
+      --success: #22c55e;
+      --danger:  #ef4444;
+      --warn:    #f59e0b;
+      --text:    #e8eaf0;
+      --muted:   #4a5068;
+      --mono:    'Space Mono', monospace;
+      --sans:    'Syne', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+    .wrapper { position: relative; z-index: 1; width: 100%; max-width: 420px; }
+
+    /* brand */
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .brand-icon { width: 30px; height: 30px; border: 1.5px solid var(--accent); border-radius: 7px; display: grid; place-items: center; }
+    .brand-name { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent2); }
+    .brand-tag { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--muted); border: 1px solid var(--border); padding: 3px 8px; border-radius: 4px; }
+
+    /* card */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+    .card-head { padding: 20px 22px 16px; border-bottom: 1px solid var(--border); }
+    .card-title { font-size: 21px; font-weight: 800; line-height: 1.2; }
+    .card-title span { color: var(--accent); }
+    .card-sub { margin-top: 4px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .card-body { padding: 18px 22px; }
+
+    /* camera */
+    .cam-wrap {
+      position: relative; width: 100%; aspect-ratio: 4/3;
+      border-radius: 10px; overflow: hidden;
+      background: #060810; border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    #video { width: 100%; height: 100%; object-fit: cover; display: block; transform: scaleX(-1); }
+    #canvas { display: none; }
+    .brk { position: absolute; width: 16px; height: 16px; border-color: var(--accent); border-style: solid; opacity: .7; }
+    .brk.tl { top: 9px; left: 9px; border-width: 2px 0 0 2px; }
+    .brk.tr { top: 9px; right: 9px; border-width: 2px 2px 0 0; }
+    .brk.bl { bottom: 9px; left: 9px; border-width: 0 0 2px 2px; }
+    .brk.br { bottom: 9px; right: 9px; border-width: 0 2px 2px 0; }
+    .scan { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent); animation: sd 1.8s linear infinite; display: none; }
+    @keyframes sd { from { top: 0; } to { top: 100%; } }
+    .cam-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+    .cam-ring { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid #1e2433; display: grid; place-items: center; }
+    .cam-hint { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+    /* status */
+    .status-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 9px 12px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 12px; min-height: 38px;
+    }
+    .status-row.loading { border-color: #2a2f5a; background: #0d0f1e; }
+    .status-row.success { border-color: #14532d; background: #0a1810; }
+    .status-row.error   { border-color: #450a0a; background: #160606; }
+    .status-row.warn    { border-color: #78350f; background: #161005; }
+    .pulse { width: 8px; height: 8px; flex-shrink: 0; margin-top: 3px; border-radius: 50%; background: var(--muted); animation: blink 1.4s infinite; }
+    .pulse.active { background: var(--accent); }
+    .pulse.ok     { background: var(--success); animation: none; }
+    .pulse.fail   { background: var(--danger); animation: none; }
+    .pulse.warn   { background: var(--warn); animation: none; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+    #status-text { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: 1; line-height: 1.5; }
+    .status-row.loading #status-text { color: var(--accent2); }
+    .status-row.success #status-text { color: var(--success); }
+    .status-row.error   #status-text { color: var(--danger); }
+    .status-row.warn    #status-text { color: var(--warn); }
+
+    /* buttons */
+    .btn-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 0; }
+    #loginBtn {
+      padding: 12px; border: none; border-radius: 10px;
+      background: var(--accent); color: #fff;
+      font-family: var(--sans); font-size: 14px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+      transition: background .2s, transform .1s, opacity .2s;
+    }
+    #loginBtn:hover:not(:disabled) { background: #4a5ce4; }
+    #loginBtn:active:not(:disabled) { transform: scale(0.98); }
+    #loginBtn:disabled { opacity: .4; cursor: not-allowed; }
+    #debugBtn {
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+      background: transparent; color: var(--muted);
+      font-family: var(--mono); font-size: 11px; cursor: pointer;
+      transition: border-color .2s, color .2s;
+      white-space: nowrap;
+    }
+    #debugBtn:hover:not(:disabled) { border-color: var(--warn); color: var(--warn); }
+    #debugBtn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* debug panel */
+    #debug-panel {
+      display: none; margin-top: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+    }
+    .dbg-title { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; }
+    .dbg-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border); }
+    .dbg-row:last-child { border-bottom: none; }
+    .dbg-key { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .dbg-val { font-family: var(--mono); font-size: 11px; color: var(--text); font-weight: 700; }
+    .dbg-val.ok   { color: var(--success); }
+    .dbg-val.fail { color: var(--danger); }
+    .dbg-val.warn { color: var(--warn); }
+    .dbg-msg { margin-top: 10px; font-family: var(--mono); font-size: 11px; color: var(--warn); line-height: 1.6; }
+
+    /* tips */
+    .tips { margin-top: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: none; }
+    .tips-title { font-family: var(--mono); font-size: 10px; color: var(--warn); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 8px; }
+    .tips li { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 14px; margin-bottom: 4px; line-height: 1.5; }
+    .tips li span { color: var(--text); }
+
+    .hint { text-align: center; margin-top: 12px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+    /* success panel */
+    #success-panel { display: none; flex-direction: column; }
+    .sp-top { background: #0a1810; border-bottom: 1px solid #14532d; padding: 20px 22px; display: flex; align-items: center; gap: 12px; }
+    .sp-check { width: 42px; height: 42px; border-radius: 50%; background: #14532d; display: grid; place-items: center; flex-shrink: 0; }
+    .sp-title { font-size: 18px; font-weight: 800; color: var(--success); }
+    .sp-sub { font-size: 11px; font-family: var(--mono); color: #4ade80; opacity: .7; margin-top: 2px; }
+    .sp-body { padding: 18px 22px; }
+    .sp-field { margin-bottom: 14px; }
+    .sp-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 5px; }
+    .sp-value { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+    .sp-value.uid { color: var(--accent2); font-size: 15px; word-break: break-all; }
+    .sp-footer { padding: 12px 22px 18px; border-top: 1px solid var(--border); }
+    #logoutBtn { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--muted); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: border-color .2s, color .2s; }
+    #logoutBtn:hover { border-color: var(--danger); color: var(--danger); }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="6" r="3" stroke="#5b6ef5" stroke-width="1.5"/>
+        <path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="#5b6ef5" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="brand-name">Arena</span>
+    <span class="brand-tag">CS6.201 / Phase 2</span>
+  </div>
+
+  <div class="card">
+
+    <!-- LOGIN PANEL -->
+    <div id="login-panel">
+      <div class="card-head">
+        <div class="card-title">Biometric<br><span>Authentication</span></div>
+        <div class="card-sub">// no password — face is the key</div>
+      </div>
+      <div class="card-body">
+        <div class="cam-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="canvas"></canvas>
+          <div class="cam-placeholder" id="placeholder">
+            <div class="cam-ring">
+              <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+                <rect x="3" y="7" width="22" height="16" rx="3" stroke="#2a3048" stroke-width="1.5"/>
+                <circle cx="14" cy="15" r="4.5" stroke="#2a3048" stroke-width="1.5"/>
+                <path d="M10 7V5.5A1.5 1.5 0 0111.5 4h5A1.5 1.5 0 0118 5.5V7" stroke="#2a3048" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="cam-hint">waiting for camera…</div>
+          </div>
+          <div class="brk tl"></div><div class="brk tr"></div>
+          <div class="brk bl"></div><div class="brk br"></div>
+          <div class="scan" id="scanBar"></div>
+        </div>
+
+        <div class="status-row" id="statusRow">
+          <div class="pulse" id="pulse"></div>
+          <span id="status-text">initialising camera…</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="loginBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="5.5" r="3" stroke="white" stroke-width="1.4"/>
+              <path d="M1.5 14c0-3.59 2.91-6.5 6.5-6.5s6.5 2.91 6.5 6.5" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            Verify Identity
+          </button>
+          <button id="debugBtn" disabled title="Diagnose why recognition is failing">Debug</button>
+        </div>
+
+        <!-- debug output -->
+        <div id="debug-panel">
+          <div class="dbg-title">Diagnostic Report</div>
+          <div id="dbg-rows"></div>
+          <div class="dbg-msg" id="dbg-msg"></div>
+        </div>
+
+        <!-- tips shown on failure -->
+        <div class="tips" id="tips">
+          <div class="tips-title">Tips to improve recognition</div>
+          <ul>
+            <li><span>Lighting:</span> face a bright light source, avoid backlight</li>
+            <li><span>Distance:</span> 40–70 cm from the camera works best</li>
+            <li><span>Angle:</span> look directly at the camera, not sideways</li>
+            <li><span>Glasses:</span> try removing them if wearing any</li>
+            <li><span>Profile image:</span> ensure your scraped photo is a clear face shot</li>
+          </ul>
+        </div>
+      </div>
+      <div class="hint">face_recognition lib · threshold ≤ 0.5 · check Flask console for distances</div>
+    </div>
+
+    <!-- SUCCESS PANEL -->
+    <div id="success-panel">
+      <div class="sp-top">
+        <div class="sp-check">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M4 11.5l5 5 9-9" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sp-title">Login Successful</div>
+          <div class="sp-sub">identity verified · session active</div>
+        </div>
+      </div>
+      <div class="sp-body">
+        <div class="sp-field">
+          <div class="sp-label">Full Name</div>
+          <div class="sp-value" id="res-name">—</div>
+        </div>
+        <div class="sp-field">
+          <div class="sp-label">UID</div>
+          <div class="sp-value uid" id="res-uid">—</div>
+        </div>
+      </div>
+      <div class="sp-footer">
+        <form action="/logout" method="POST">
+          <button type="submit" id="logoutBtn">Sign out</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const video       = document.getElementById('video');
+  const canvas      = document.getElementById('canvas');
+  const placeholder = document.getElementById('placeholder');
+  const scanBar     = document.getElementById('scanBar');
+  const statusRow   = document.getElementById('statusRow');
+  const statusText  = document.getElementById('status-text');
+  const pulse       = document.getElementById('pulse');
+  const loginBtn    = document.getElementById('loginBtn');
+  const debugBtn    = document.getElementById('debugBtn');
+  const tips        = document.getElementById('tips');
+
+  function setStatus(msg, mode) {
+    statusText.textContent = msg;
+    statusRow.className = 'status-row ' + (mode || '');
+    const map = { loading: 'active', success: 'ok', error: 'fail', warn: 'warn' };
+    pulse.className = 'pulse ' + (map[mode] || '');
+  }
+
+  function captureFrame() {
+    canvas.width  = video.videoWidth  || 640;
+    canvas.height = video.videoHeight || 480;
+    // NOTE: drawImage captures the raw stream (not CSS-flipped), which is correct
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.95);
+  }
+
+  // Start webcam
+  (async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+        audio: false
+      });
+      video.srcObject = stream;
+      video.onloadedmetadata = () => {
+        placeholder.style.display = 'none';
+        setStatus('camera ready — centre your face and click Verify', '');
+        pulse.className = 'pulse active';
+        loginBtn.disabled = false;
+        debugBtn.disabled = false;
+      };
+    } catch (err) {
+      setStatus('camera access denied: ' + err.message, 'error');
+    }
+  })();
+
+  // Debug button
+  debugBtn.addEventListener('click', async () => {
+    debugBtn.disabled = true;
+    debugBtn.textContent = '…';
+    const dataURL = captureFrame();
+    try {
+      const resp = await fetch('/debug-face', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataURL })
+      });
+      const j = await resp.json();
+      const panel = document.getElementById('debug-panel');
+      const rows  = document.getElementById('dbg-rows');
+      const msg   = document.getElementById('dbg-msg');
+      panel.style.display = 'block';
+      rows.innerHTML = '';
+
+      function row(key, val, cls) {
+        rows.innerHTML += `<div class="dbg-row"><span class="dbg-key">${key}</span><span class="dbg-val ${cls||''}">${val}</span></div>`;
+      }
+
+      row('face detected in frame', j.face_detected ? 'YES' : 'NO', j.face_detected ? 'ok' : 'fail');
+      if (j.db_total   !== undefined) row('DB profiles total',       j.db_total,       '');
+      if (j.db_with_face !== undefined) row('DB profiles with face', j.db_with_face,   j.db_with_face > 0 ? 'ok' : 'fail');
+      if (j.best_match_uid) row('closest match uid',  j.best_match_uid, '');
+      if (j.best_distance !== undefined) {
+        row('best distance',    j.best_distance, j.best_distance <= 0.5 ? 'ok' : 'fail');
+        row('threshold',        '≤ 0.50', '');
+        row('result',           j.would_match ? 'PASS' : 'FAIL', j.would_match ? 'ok' : 'fail');
+      }
+      msg.textContent = j.message || j.error || '';
+      tips.style.display = j.face_detected === false || (j.would_match === false) ? 'block' : 'none';
+    } catch(e) {
+      document.getElementById('dbg-msg').textContent = 'Debug request failed: ' + e.message;
+    }
+    debugBtn.disabled = false;
+    debugBtn.textContent = 'Debug';
+  });
+
+  // Verify button
+  loginBtn.addEventListener('click', async () => {
+    loginBtn.disabled = true;
+    debugBtn.disabled = true;
+    scanBar.style.display = 'block';
+    tips.style.display = 'none';
+    document.getElementById('debug-panel').style.display = 'none';
+    setStatus('running facial recognition…', 'loading');
+
+    const dataURL = captureFrame();
+    try {
+      const resp = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataURL })
+      });
+      const j = await resp.json();
+      scanBar.style.display = 'none';
+
+      if (j.success) {
+        setStatus('match found — identity confirmed', 'success');
+        document.getElementById('res-name').textContent = j.name;
+        document.getElementById('res-uid').textContent  = j.uid;
+        setTimeout(() => {
+          document.getElementById('login-panel').style.display = 'none';
+          const sp = document.getElementById('success-panel');
+          sp.style.display = 'flex';
+          sp.style.flexDirection = 'column';
+        }, 600);
+      } else {
+        setStatus(j.message, 'error');
+        tips.style.display = 'block';
+        loginBtn.disabled = false;
+        debugBtn.disabled = false;
+      }
+    } catch (err) {
+      scanBar.style.display = 'none';
+      setStatus('network error: ' + err.message, 'error');
+      loginBtn.disabled = false;
+      debugBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
