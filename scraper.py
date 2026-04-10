@@ -9,14 +9,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 sql_db = pymysql.connect(
-    host=os.getenv("MYSQL_HOST"),
-    user=os.getenv("MYSQL_USER"),
-    password=os.getenv("MYSQL_PASSWORD"),
-    database=os.getenv("MYSQL_DB")
+    host=os.getenv("localhost"),
+    user=os.getenv("root"),
+    password=os.getenv("CHANGE_ME"),
+    database=os.getenv("arena")
 )
 sql_cur = sql_db.cursor()
 
-m_client = pymongo.MongoClient(os.getenv("MONGO_URI"))
+m_client = pymongo.MongoClient(os.getenv("mongodb://localhost:27017"))
 pfp_bucket = m_client["arena"]["profile_images"]
 
 
