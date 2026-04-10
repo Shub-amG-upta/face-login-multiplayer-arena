@@ -1,61 +1,53 @@
-class TicTacToe:
-    def __init__(self, px, po):
-        self.board = [""] * 9
-        self.px = px        
-        self.po = po       
-        self.turn = px    
-        self.winner = None
-        self.over = False
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immersive Tic-Tac-Toe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="ambient-glow glow-cyan"></div>
+    <div class="ambient-glow glow-magenta"></div>
 
-    def move(self, uid, cell):
-        if self.over:
-            return {"valid": False, "reason": "game over"}
-        if uid != self.turn:
-            return {"valid": False, "reason": "not your turn"}
-        if cell < 0 or cell > 8:
-            return {"valid": False, "reason": "invalid cell"}
-        if self.board[cell] != "":
-            return {"valid": False, "reason": "cell already taken"}
+    <div class="game-container">
+        <h1>Tic-Tac-Toe</h1>
+        <div class="status" id="status">Player <span class="highlight-x">X</span>'s Turn</div>
+        
+        <div class="board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
 
-        sym = "X" if uid == self.px else "O"
-        self.board[cell] = sym
+        <button class="reset-btn" id="resetBtn">Restart Match</button>
 
-        w = self._winner()
-        if w:
-            self.over = True
-            self.winner = self.px if w == "X" else self.po
-            return {"valid": True, "board": self.board, "over": True, "winner": self.winner, "draw": False}
-
-        if "" not in self.board:
-            self.over = True
-            return {"valid": True, "board": self.board, "over": True, "winner": None, "draw": True}
-
-        self.turn = self.po if uid == self.px else self.px
-        return {"valid": True, "board": self.board, "over": False, "winner": None, "draw": False, "next": self.turn}
-
-    def _winner(self):
-        b = self.board
-        lines = [
-            [0,1,2],[3,4,5],[6,7,8],  #rows
-            [0,3,6],[1,4,7],[2,5,8],  #cols
-            [0,4,8],[2,4,6]           #diagonaals
-        ]
-        for l in lines:
-            if b[l[0]] != "" and b[l[0]] == b[l[1]] == b[l[2]]:
-                return b[l[0]]
-        return None
-
-    def forfeit(self, uid):
-        self.over = True
-        self.winner = self.po if uid == self.px else self.px
-        return {"over": True, "winner": self.winner, "forfeit": True, "by": uid}
-
-    def state(self):
-        return {
-            "board": self.board,
-            "turn": self.turn,
-            "over": self.over,
-            "winner": self.winner,
-            "px": self.px,
-            "po": self.po
-        }
+        <div class="players-info">
+            <div class="player-card x-card active" id="playerXCard">
+                <div class="player-avatar">X</div>
+                <div class="player-details">
+                    <div class="player-uid">UID: 2025115001</div>
+                    <div class="player-elo">ELO: 1250</div>
+                </div>
+            </div>
+            
+            <div class="player-card o-card" id="playerOCard">
+                <div class="player-avatar">O</div>
+                <div class="player-details">
+                    <div class="player-uid">UID: 2025117042</div>
+                    <div class="player-elo">ELO: 1180</div>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="/socket.io/socket.io.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
