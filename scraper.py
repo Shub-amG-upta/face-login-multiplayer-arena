@@ -4,9 +4,6 @@ import os
 import requests
 import pymysql
 import pymongo
-from dotenv import load_dotenv
-
-load_dotenv()
 
 sql_db = pymysql.connect(
     host="localhost",
@@ -47,12 +44,15 @@ with open("batch_data.csv", "r", newline="") as f:
         sname = record["name"]
         
 
-        target_url = record["website_url"].rstrip("/") + "/images/pfp.jpg"
+        buff=record["website_url"].strip()
+        if not buff.startswith("http"):
+            buff="https://" + buff
+        target_url = buff.rstrip("/") + "/images/pfp.jpg"
 
         try:
             req = requests.get(target_url, timeout=14)
             if req.status_code != 200:
-                print(f"Skipping {sid}: Image not found (404) [cite: 51]")
+                print(f"Skipping {sid}: {req.status_code}")
                 continue
 
             encoded_img = base64.b64encode(req.content).decode("utf-8")
