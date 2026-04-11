@@ -25,9 +25,7 @@ def get_mongo_encodings():
     pfp_bucket = m_client["arena"]["profile_images"]
     db_encodings = {}
     
-    # Only fetch documents that have our new 'encoding' field
     for doc in pfp_bucket.find({"encoding": {"$exists": True}}):
-        # Convert the MongoDB list back into a numpy array for the math functions
         db_encodings[doc["uid"]] = np.array(doc["encoding"])
         
     m_client.close()
@@ -54,8 +52,6 @@ def dashboard():
     if "uid" not in session:
         return redirect(url_for("login"))
     return f"Welcome to the Arena, {session['name']}! Your UID is {session['uid']}."
-
-# ── Debug endpoint (Lightning Fast Version) ──────────
 @app.route("/debug-face", methods=["POST"])
 def debug_face():
     data = request.get_json(force=True)
@@ -66,8 +62,6 @@ def debug_face():
         login_bytes = decode_image(data["image"])
     except Exception as e:
         return jsonify({"error": f"decode failed: {e}"}), 400
-
-    # 1. Encode the webcam frame (Takes ~0.5 seconds)
     login_encoding = get_face_encoding(login_bytes)
     if login_encoding is None:
         return jsonify({
@@ -75,7 +69,6 @@ def debug_face():
             "message": "No face detected in your webcam frame. Check lighting."
         })
 
-    # 2. Fetch the pre-computed arrays (Instant)
     db_encodings = get_mongo_encodings()
     
     if not db_encodings:
@@ -85,7 +78,6 @@ def debug_face():
             "db_total": 0, "db_with_face": 0
         })
 
-    # 3. Compare the arrays (Takes milliseconds!)
     results = []
     for uid, enc in db_encodings.items():
         dist = float(face_recognition.face_distance([enc], login_encoding)[0])
@@ -105,8 +97,6 @@ def debug_face():
             + ("PASS" if best["distance"] <= 0.5 else "FAIL")
         )
     })
-
-# ── Main login (Lightning Fast Version) ───────────────────────────────────────
 @app.route("/login", methods=["POST"])
 def login_post():
     data = request.get_json(force=True)
@@ -130,7 +120,6 @@ def login_post():
     if not db_encodings:
         return jsonify({"success": False, "message": "No profiles found."}), 500
 
-    # The massive speed upgrade: Do the math locally instead of using the slow module
     best_match_uid = None
     best_distance = float("inf")
     
