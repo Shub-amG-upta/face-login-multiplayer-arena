@@ -2,7 +2,6 @@
     --bg-dark: #050508;
     --panel-glass: rgba(15, 15, 25, 0.5);
     
-    /* New Color Grading */
     --cyan: #00f0ff;
     --cyan-glow: rgba(0, 240, 255, 0.6);
     --cyan-dim: rgba(0, 240, 255, 0.15);
@@ -29,7 +28,6 @@ body {
     position: relative;
 }
 
-/* --- IMMERSIVE AMBIENT LIGHTING --- */
 .ambient-glow {
     position: absolute;
     width: 60vw;
@@ -59,7 +57,6 @@ body {
     100% { transform: translate(50px, 50px) scale(1.1); }
 }
 
-/* --- MAIN CONTAINER --- */
 .game-container {
     text-align: center;
     background: var(--panel-glass);
@@ -70,7 +67,7 @@ body {
     -webkit-backdrop-filter: blur(25px);
     box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
     width: 90vw;
-    max-width: 650px; /* Made it significantly larger */
+    max-width: 650px; 
 }
 
 h1 {
@@ -92,10 +89,8 @@ h1 {
 .highlight-x { color: var(--cyan); text-shadow: 0 0 15px var(--cyan-glow); font-weight: bold; }
 .highlight-o { color: var(--magenta); text-shadow: 0 0 15px var(--magenta-glow); font-weight: bold; }
 
-/* --- THE BOARD --- */
 .board {
     display: grid;
-    /* Increased cell size from 110px to 130px for a fuller look */
     grid-template-columns: repeat(3, 130px);
     grid-template-rows: repeat(3, 130px);
     gap: 15px;
@@ -145,11 +140,9 @@ h1 {
     z-index: 10;
 }
 
-/* Specific Win Glows based on who won */
 .cell.win.x { box-shadow: 0 0 30px var(--cyan-glow), inset 0 0 20px var(--cyan-glow); border-color: var(--cyan); }
 .cell.win.o { box-shadow: 0 0 30px var(--magenta-glow), inset 0 0 20px var(--magenta-glow); border-color: var(--magenta); }
 
-/* --- RESET BUTTON --- */
 .reset-btn {
     background: transparent;
     color: #fff;
@@ -173,7 +166,6 @@ h1 {
     transform: translateY(-2px);
 }
 
-/* --- PLAYERS PROFILES --- */
 .players-info {
     display: flex;
     justify-content: space-between;
@@ -235,7 +227,6 @@ h1 {
     100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 
-/* Make it responsive so it fits on smaller laptop screens */
 @media (max-width: 700px) {
     .board { grid-template-columns: repeat(3, 100px); grid-template-rows: repeat(3, 100px); }
     .cell { font-size: 4rem; }
