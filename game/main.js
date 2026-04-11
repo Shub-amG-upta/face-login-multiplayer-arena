@@ -1,4 +1,4 @@
-const socket = io(); // Connect to the server
+const socket = io();
 
 const cells = document.querySelectorAll('.cell');
 const statusText = document.querySelector('#status');
@@ -9,7 +9,7 @@ const playerOCard = document.querySelector('#playerOCard');
 let board = ["", "", "", "", "", "", "", "", ""];
 let currentPlayer = "X";
 let isGameActive = true;
-let myRole = ""; // Will be 'X', 'O', or 'Spectator'
+let myRole = ""; 
 
 const winConditions = [
     [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -17,12 +17,9 @@ const winConditions = [
     [0, 4, 8], [2, 4, 6]
 ];
 
-// --- OUTGOING COMMUNICATIONS (Sending to Server) ---
-
 cells.forEach(cell => {
     cell.addEventListener('click', function() {
         const cellIndex = this.getAttribute('data-index');
-        // Only emit if the game is active, cell is empty, and IT IS YOUR TURN
         if (board[cellIndex] === "" && isGameActive && myRole === currentPlayer) {
             socket.emit('makeMove', cellIndex);
         }
@@ -33,7 +30,6 @@ resetBtn.addEventListener('click', () => {
     socket.emit('requestRestart');
 });
 
-// --- INCOMING COMMUNICATIONS (Listening to Server) ---
 
 socket.on('roleAssigned', (role) => {
     myRole = role;
@@ -46,18 +42,15 @@ socket.on('roleAssigned', (role) => {
 });
 
 socket.on('moveMade', (data) => {
-    // The server tells us someone made a valid move
     const { index, symbol } = data;
     board[index] = symbol;
     
     // Update the UI
     cells[index].textContent = symbol;
     cells[index].classList.add(symbol.toLowerCase());
-
-    // Switch local current player to check for wins properly
     currentPlayer = (symbol === "X") ? "O" : "X";
     
-    checkWinner(symbol); // Check if that move won the game
+    checkWinner(symbol); 
 });
 
 socket.on('gameRestarted', () => {
@@ -73,7 +66,6 @@ socket.on('gameRestarted', () => {
     updateStatusText();
 });
 
-// --- VISUAL LOGIC (Unchanged from before) ---
 
 function updateStatusText() {
     const spanClass = currentPlayer === "X" ? "highlight-x" : "highlight-o";
