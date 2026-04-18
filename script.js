@@ -8,6 +8,8 @@ const pulse       = document.getElementById('pulse');
 const loginBtn    = document.getElementById('loginBtn');
 const debugBtn    = document.getElementById('debugBtn');
 const tips        = document.getElementById('tips');
+const enterArenaBtn = document.getElementById('enterArenaBtn');
+let postLoginRedirect = '/lobby';
 
 function setStatus(msg, mode) {
   statusText.textContent = msg;
@@ -102,6 +104,7 @@ loginBtn.addEventListener('click', async () => {
       setStatus('match found — identity confirmed', 'success');
       document.getElementById('res-name').textContent = j.name;
       document.getElementById('res-uid').textContent  = j.uid;
+      postLoginRedirect = j.redirect_url || '/lobby';
       setTimeout(() => {
         document.getElementById('login-panel').style.display = 'none';
         const sp = document.getElementById('success-panel');
@@ -120,4 +123,8 @@ loginBtn.addEventListener('click', async () => {
     loginBtn.disabled = false;
     debugBtn.disabled = false;
   }
+});
+
+enterArenaBtn.addEventListener('click', () => {
+  window.location.href = postLoginRedirect;
 });

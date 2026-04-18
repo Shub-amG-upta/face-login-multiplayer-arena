@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena Lobby</title>
+  <link rel="stylesheet" href="/lobby.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Phase 3</p>
+        <h1>The Synchronized Arena</h1>
+        <p class="subcopy">Live lobby, instant challenges, isolated rooms, and server-authoritative Tic-Tac-Toe over WebSockets.</p>
+      </div>
+      <div class="hero-card">
+        <p class="label">Signed in as</p>
+        <div class="identity">
+          <div class="avatar" id="myAvatar">?</div>
+          <div>
+            <h2 id="myName">Loading...</h2>
+            <p id="myUid">UID</p>
+          </div>
+        </div>
+        <form action="/logout" method="POST">
+          <button class="ghost-btn" type="submit">Sign Out</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="status-bar">
+      <div class="status-pill">
+        <span class="dot" id="socketDot"></span>
+        <span id="socketStatus">Connecting to live lobby…</span>
+      </div>
+      <div class="status-pill">
+        <span id="onlineCount">0</span>
+        <span>players online</span>
+      </div>
+    </section>
+
+    <section class="lobby">
+      <div class="section-head">
+        <h3>Live Presence Grid</h3>
+        <p>Every authenticated player updates here in real time.</p>
+      </div>
+      <div class="grid" id="playersGrid"></div>
+      <div class="empty" id="emptyState" hidden>No other players are online yet. Stay in the lobby and the grid will update automatically.</div>
+    </section>
+  </main>
+
+  <section class="toast-stack" id="toastStack"></section>
+
+  <div class="modal-backdrop" id="challengeModal" hidden>
+    <div class="modal">
+      <p class="eyebrow">Incoming Challenge</p>
+      <h2 id="challengeTitle">A player wants to duel.</h2>
+      <p id="challengeText">Accept to open a private room for both of you.</p>
+      <div class="modal-actions">
+        <button class="primary-btn" id="acceptChallengeBtn" type="button">Accept</button>
+        <button class="ghost-btn" id="declineChallengeBtn" type="button">Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/lobby.js"></script>
+</body>
+</html>

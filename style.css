@@ -145,6 +145,21 @@ body::before {
 .sp-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 5px; }
 .sp-value { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
 .sp-value.uid { color: var(--accent2); font-size: 15px; word-break: break-all; }
-.sp-footer { padding: 12px 22px 18px; border-top: 1px solid var(--border); }
+.sp-footer { padding: 12px 22px 18px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+#enterArenaBtn {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s, transform .1s;
+}
+#enterArenaBtn:hover { background: #4a5ce4; }
+#enterArenaBtn:active { transform: scale(0.98); }
 #logoutBtn { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--muted); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: border-color .2s, color .2s; }
 #logoutBtn:hover { border-color: var(--danger); color: var(--danger); }
