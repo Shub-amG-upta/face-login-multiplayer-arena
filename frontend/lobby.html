@@ -23,9 +23,12 @@
             <p id="myUid">UID</p>
           </div>
         </div>
-        <form action="/logout" method="POST">
-          <button class="ghost-btn" type="submit">Sign Out</button>
-        </form>
+        <div style="display: flex; gap: 8px; margin-top: 16px;">
+          <a href="/leaderboard" class="primary-btn" style="text-decoration: none; text-align: center; flex: 1;">Leaderboard</a>
+          <form action="/logout" method="POST" style="flex: 1;">
+            <button class="ghost-btn" type="submit" style="width: 100%;">Sign Out</button>
+          </form>
+        </div>
       </div>
     </section>
 

@@ -292,6 +292,10 @@ h1 {
   z-index: 6;
 }
 
+.modal-backdrop[hidden] {
+  display: none !important;
+}
+
 .modal {
   width: min(100%, 420px);
   padding: 24px;

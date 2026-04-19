@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Leaderboard</title>
+  <link rel="stylesheet" href="/leaderboard.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Phase 4</p>
+        <h1>Global Leaderboard</h1>
+        <p class="subcopy">Rankings based on the server-side Elo evaluation system.</p>
+      </div>
+      <div class="hero-card">
+        <p class="label">Navigation</p>
+        <a href="/lobby" class="primary-btn" style="text-decoration: none; text-align: center; display: block;">Back to Arena Lobby</a>
+      </div>
+    </section>
+
+    <section class="leaderboard">
+      <div class="section-head">
+        <h3>Top Players</h3>
+        <p>Live rankings resolved dynamically from the database.</p>
+      </div>
+      <div class="table-container">
+        <table id="leaderboardTable">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Player Name</th>
+              <th>UID</th>
+              <th>Elo Rating</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr id="loadingRow">
+              <td colspan="4" class="empty">Loading leaderboard data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  
+  <script src="/leaderboard.js"></script>
+</body>
+</html>

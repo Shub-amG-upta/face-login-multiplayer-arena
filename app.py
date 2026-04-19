@@ -268,6 +268,32 @@ def resolve_winner(board):
     return None, []
 
 
+def update_match_elo(uid_1, uid_2, score_1, score_2):
+    sql_db = get_mysql()
+    try:
+        with sql_db.cursor() as sql_cur:
+            sql_cur.execute("SELECT uid, elo_rating FROM users WHERE uid IN (%s, %s)", (uid_1, uid_2))
+            records = sql_cur.fetchall()
+            ratings = {r["uid"]: r.get("elo_rating", 1200) for r in records}
+            
+            r1 = ratings.get(uid_1, 1200)
+            r2 = ratings.get(uid_2, 1200)
+            
+            e1 = 1 / (1 + 10 ** ((r2 - r1) / 400))
+            e2 = 1 / (1 + 10 ** ((r1 - r2) / 400))
+            
+            new_r1 = max(0, int(round(r1 + 32 * (score_1 - e1))))
+            new_r2 = max(0, int(round(r2 + 32 * (score_2 - e2))))
+            
+            sql_cur.execute("UPDATE users SET elo_rating = %s WHERE uid = %s", (new_r1, uid_1))
+            sql_cur.execute("UPDATE users SET elo_rating = %s WHERE uid = %s", (new_r2, uid_2))
+        sql_db.commit()
+    except Exception as e:
+        print(f"Error updating elo: {e}")
+    finally:
+        sql_db.close()
+
+
 def handle_forfeit(room_id, departed_uid, reason):
     with STATE_LOCK:
         room = ROOMS.get(room_id)
@@ -279,6 +305,8 @@ def handle_forfeit(room_id, departed_uid, reason):
         room.closed = True
         for uid in room.players:
             USER_ROOM.pop(uid, None)
+
+    update_match_elo(winner_uid, departed_uid, 1.0, 0.0)
 
     send_many(
         snapshot_connections(GAME_CONNECTIONS, room_id),
@@ -318,13 +346,13 @@ def send_lobby_error(uid, message):
 
 @app.route("/")
 def index():
-    if "uid" in session:
-        return redirect(url_for("dashboard"))
+    session["requires_verification"] = True
     return redirect(url_for("login"))
 
 
 @app.route("/login", methods=["GET"])
 def login():
+    session["requires_verification"] = True
     return send_file(os.path.join(BASE_DIR, "login.html"))
 
 
@@ -340,14 +368,14 @@ def login_script():
 
 @app.route("/dashboard")
 def dashboard():
-    if "uid" not in session:
+    if "uid" not in session or session.get("requires_verification"):
         return redirect(url_for("login"))
     return redirect(url_for("lobby_page"))
 
 
 @app.route("/lobby")
 def lobby_page():
-    if "uid" not in session:
+    if "uid" not in session or session.get("requires_verification"):
         return redirect(url_for("login"))
     return send_file(os.path.join(BASE_DIR, "frontend", "lobby.html"))
 
@@ -364,7 +392,7 @@ def lobby_script():
 
 @app.route("/game/<room_id>")
 def game_page(room_id):
-    if "uid" not in session:
+    if "uid" not in session or session.get("requires_verification"):
         return redirect(url_for("login"))
     if user_in_room(session["uid"]) != room_id:
         return redirect(url_for("lobby_page"))
@@ -383,7 +411,7 @@ def game_script():
 
 @app.route("/api/me")
 def api_me():
-    if "uid" not in session:
+    if "uid" not in session or session.get("requires_verification"):
         return jsonify({"authenticated": False}), 401
 
     return jsonify(
@@ -394,6 +422,40 @@ def api_me():
             "room_id": user_in_room(session["uid"]),
         }
     )
+
+
+@app.route("/leaderboard")
+def leaderboard_page():
+    if "uid" not in session or session.get("requires_verification"):
+        return redirect(url_for("login"))
+    return send_file(os.path.join(BASE_DIR, "frontend", "leaderboard.html"))
+
+
+@app.route("/leaderboard.css")
+def leaderboard_styles():
+    return send_file(os.path.join(BASE_DIR, "frontend", "leaderboard.css"))
+
+
+@app.route("/leaderboard.js")
+def leaderboard_script():
+    return send_file(os.path.join(BASE_DIR, "frontend", "leaderboard.js"))
+
+
+@app.route("/api/leaderboard")
+def api_leaderboard():
+    sql_db = get_mysql()
+    try:
+        with sql_db.cursor() as sql_cur:
+            sql_cur.execute(
+                """
+                SELECT uid, name, COALESCE(elo_rating, 1200) as elo_rating
+                FROM users
+                ORDER BY elo_rating DESC, name ASC
+                """
+            )
+            return jsonify(sql_cur.fetchall())
+    finally:
+        sql_db.close()
 
 
 @app.route("/debug-face", methods=["POST"])
@@ -508,9 +570,10 @@ def login_post():
         except Exception:
             pass
 
-    session.clear()
+    # Re-use existing session keys, merely mark as verified
     session["uid"] = user["uid"]
     session["name"] = user["name"]
+    session.pop("requires_verification", None)
     broadcast_presence()
 
     return jsonify(
@@ -766,11 +829,15 @@ def game_socket(ws, room_id):
                     room.closed = True
                     for player_uid in room.players:
                         USER_ROOM.pop(player_uid, None)
+                    other_uid = next(p for p in room.players if p != uid)
+                    update_match_elo(uid, other_uid, 1.0, 0.0)
                 elif "" not in room.board:
                     room.draw = True
                     room.closed = True
                     for player_uid in room.players:
                         USER_ROOM.pop(player_uid, None)
+                    other_uid = next(p for p in room.players if p != uid)
+                    update_match_elo(uid, other_uid, 0.5, 0.5)
                 else:
                     room.next_turn = next(player_uid for player_uid in room.players if player_uid != uid)
 
