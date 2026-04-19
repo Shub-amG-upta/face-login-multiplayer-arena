@@ -85,7 +85,7 @@ function renderPlayers(users) {
         <span class="badge">Live</span>
       </div>
       <div class="player-actions">
-        <button class="challenge-btn" data-uid="${user.uid}" ${pendingChallengeId ? "disabled" : ""}>Match Challenge</button>
+        <button class="challenge-btn" data-uid="${user.uid}" ${pendingChallengeId ? "disabled" : ""}>Challenge</button>
       </div>
     `;
     playersGrid.appendChild(card);
@@ -108,7 +108,7 @@ function openIncomingChallenge(challengeId, challengerName) {
   incomingChallengeId = challengeId;
   incomingChallengerName = challengerName;
   challengeTitle.textContent = `${challengerName} challenged you`;
-  challengeText.textContent = "Accept to open a dedicated websocket room and begin the synchronized match.";
+  challengeText.textContent = "Accept to open a private room and begin the match.";
   challengeModal.hidden = false;
 }
 

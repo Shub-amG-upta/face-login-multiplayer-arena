@@ -24,23 +24,23 @@ async function fetchLeaderboard() {
       const tr = document.createElement('tr');
       
       let rankClass = 'rank';
-      let rankDisplay = rank;
+      let rankDisplay = `#${rank}`;
       
       if (rank === 1) {
         rankClass = 'rank rank-1';
-        rankDisplay = '🏆 1';
+        rankDisplay = '#1';
       } else if (rank === 2) {
         rankClass = 'rank rank-2';
-        rankDisplay = '🥈 2';
+        rankDisplay = '#2';
       } else if (rank === 3) {
         rankClass = 'rank rank-3';
-        rankDisplay = '🥉 3';
+        rankDisplay = '#3';
       }
       
       tr.innerHTML = `
         <td class="${rankClass}">${rankDisplay}</td>
-        <td style="font-weight: 500">${escapeHtml(player.name)}</td>
-        <td style="color: var(--text-secondary)">${escapeHtml(player.uid)}</td>
+        <td class="player-name-cell">${escapeHtml(player.name)}</td>
+        <td class="player-uid-cell">${escapeHtml(player.uid)}</td>
         <td class="elo">${player.elo_rating}</td>
       `;
       tbody.appendChild(tr);

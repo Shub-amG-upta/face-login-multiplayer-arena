@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Global Leaderboard</title>
+  <title>Arena Leaderboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/leaderboard.css">
 </head>
 <body>
   <main class="shell">
-    <section class="hero">
+    <section class="topbar">
       <div>
-        <p class="eyebrow">Phase 4</p>
-        <h1>Global Leaderboard</h1>
-        <p class="subcopy">Rankings based on the server-side Elo evaluation system.</p>
+        <p class="eyebrow">Leaderboard</p>
+        <h1>Rankings</h1>
       </div>
-      <div class="hero-card">
-        <p class="label">Navigation</p>
-        <a href="/lobby" class="primary-btn" style="text-decoration: none; text-align: center; display: block;">Back to Arena Lobby</a>
-      </div>
+
+      <aside class="hero-card">
+        <a href="/lobby" class="primary-btn">Back to lobby</a>
+      </aside>
     </section>
 
     <section class="leaderboard">
       <div class="section-head">
-        <h3>Top Players</h3>
-        <p>Live rankings resolved dynamically from the database.</p>
+        <h2>Top players</h2>
       </div>
+
       <div class="table-container">
         <table id="leaderboardTable">
           <thead>
@@ -44,7 +44,7 @@
       </div>
     </section>
   </main>
-  
+
   <script src="/leaderboard.js"></script>
 </body>
 </html>

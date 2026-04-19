@@ -3,115 +3,111 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Arena — Biometric Login</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <title>Arena Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/styles.css"/>
 </head>
 <body>
-<div class="wrapper">
-  <div class="brand">
-    <div class="brand-icon">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-        <circle cx="8" cy="6" r="3" stroke="#5b6ef5" stroke-width="1.5"/>
-        <path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="#5b6ef5" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <span class="brand-name">Arena</span>
-    <span class="brand-tag">CS6.201 / Phase 2</span>
-  </div>
-
-  <div class="card">
-    <div id="login-panel">
-      <div class="card-head">
-        <div class="card-title">Biometric<br><span>Authentication</span></div>
-        <div class="card-sub">// no password — face is the key</div>
+  <main class="auth-shell">
+    <section class="brand-row">
+      <div class="brand-mark">A</div>
+      <div>
+        <p class="brand-name">Arena</p>
+        <p class="brand-copy">Face login.</p>
       </div>
-      <div class="card-body">
-        <div class="cam-wrap">
-          <video id="video" autoplay playsinline muted></video>
-          <canvas id="canvas"></canvas>
-          <div class="cam-placeholder" id="placeholder">
-            <div class="cam-ring">
-              <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
-                <rect x="3" y="7" width="22" height="16" rx="3" stroke="#2a3048" stroke-width="1.5"/>
-                <circle cx="14" cy="15" r="4.5" stroke="#2a3048" stroke-width="1.5"/>
-                <path d="M10 7V5.5A1.5 1.5 0 0111.5 4h5A1.5 1.5 0 0118 5.5V7" stroke="#2a3048" stroke-width="1.5"/>
-              </svg>
+    </section>
+
+    <section class="auth-card" id="login-panel">
+      <div class="panel-workspace">
+        <section class="camera-card">
+          <div class="camera-meta">
+            <div>
+              <p class="eyebrow">Login</p>
+              <h1>Verify and enter.</h1>
             </div>
-            <div class="cam-hint">waiting for camera…</div>
           </div>
-          <div class="brk tl"></div><div class="brk tr"></div>
-          <div class="brk bl"></div><div class="brk br"></div>
-          <div class="scan" id="scanBar"></div>
-        </div>
 
-        <div class="status-row" id="statusRow">
-          <div class="pulse" id="pulse"></div>
-          <span id="status-text">initialising camera…</span>
-        </div>
+          <div class="cam-wrap">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="canvas"></canvas>
+            <div class="cam-placeholder" id="placeholder">
+              <div class="cam-ring">
+                <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <rect x="3" y="7" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="14" cy="15" r="4.5" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M10 7V5.5A1.5 1.5 0 0 1 11.5 4h5A1.5 1.5 0 0 1 18 5.5V7" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <div class="cam-hint">Waiting for camera access</div>
+            </div>
+            <div class="frame-corner tl"></div>
+            <div class="frame-corner tr"></div>
+            <div class="frame-corner bl"></div>
+            <div class="frame-corner br"></div>
+            <div class="scan" id="scanBar"></div>
+          </div>
 
-        <div class="btn-row">
-          <button id="loginBtn" disabled>
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-              <circle cx="8" cy="5.5" r="3" stroke="white" stroke-width="1.4"/>
-              <path d="M1.5 14c0-3.59 2.91-6.5 6.5-6.5s6.5 2.91 6.5 6.5" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
-            </svg>
-            Verify Identity
-          </button>
-          <button id="debugBtn" disabled title="Diagnose why recognition is failing">Debug</button>
-        </div>
-        <div id="debug-panel">
-          <div class="dbg-title">Diagnostic Report</div>
-          <div id="dbg-rows"></div>
-          <div class="dbg-msg" id="dbg-msg"></div>
-        </div>
-        <div class="tips" id="tips">
-          <div class="tips-title">Tips to improve recognition</div>
-          <ul>
-            <li><span>Lighting:</span> face a bright light source, avoid backlight</li>
-            <li><span>Distance:</span> 40–70 cm from the camera works best</li>
-            <li><span>Angle:</span> look directly at the camera, not sideways</li>
-            <li><span>Glasses:</span> try removing them if wearing any</li>
-            <li><span>Profile image:</span> ensure your scraped photo is a clear face shot</li>
-          </ul>
-        </div>
+          <div class="status-row" id="statusRow">
+            <div class="pulse" id="pulse"></div>
+            <span id="status-text">Initializing camera...</span>
+          </div>
+
+          <div class="btn-row">
+            <button id="loginBtn" disabled>Verify Identity</button>
+            <button id="debugBtn" disabled type="button">Debug</button>
+          </div>
+
+          <div id="debug-panel">
+            <div class="dbg-title">Debug</div>
+            <div id="dbg-rows"></div>
+            <div class="dbg-msg" id="dbg-msg"></div>
+          </div>
+
+          <div class="tips" id="tips">
+            <div class="tips-title">Tips</div>
+            <ul>
+              <li>Use front lighting.</li>
+              <li>Stay centered.</li>
+              <li>Look at the camera.</li>
+            </ul>
+          </div>
+        </section>
       </div>
-      <div class="hint">face_recognition lib · threshold ≤ 0.5 · check Flask console for distances</div>
-    </div>
+    </section>
 
-    <div id="success-panel">
-      <div class="sp-top">
-        <div class="sp-check">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            <path d="M4 11.5l5 5 9-9" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <section class="success-card" id="success-panel">
+      <div class="success-banner">
+        <div class="success-badge">
+          <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <path d="M4 11.5l5 5 9-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div>
-          <div class="sp-title">Login Successful</div>
-          <div class="sp-sub">identity verified · session active</div>
+          <p class="eyebrow success-eyebrow">Access Granted</p>
+          <h2>Identity verified.</h2>
         </div>
       </div>
-      <div class="sp-body">
-        <div class="sp-field">
-          <div class="sp-label">Full Name</div>
-          <div class="sp-value" id="res-name">—</div>
+
+      <div class="success-grid">
+        <div class="success-field">
+          <span class="success-label">Full Name</span>
+          <div class="success-value" id="res-name">-</div>
         </div>
-        <div class="sp-field">
-          <div class="sp-label">UID</div>
-          <div class="sp-value uid" id="res-uid">—</div>
+        <div class="success-field">
+          <span class="success-label">UID</span>
+          <div class="success-value uid" id="res-uid">-</div>
         </div>
       </div>
-      <div class="sp-footer">
-        <button type="button" id="enterArenaBtn">Enter Live Lobby</button>
+
+      <div class="success-actions">
+        <button type="button" id="enterArenaBtn">Enter Lobby</button>
         <form action="/logout" method="POST">
-          <button type="submit" id="logoutBtn">Sign out</button>
+          <button type="submit" id="logoutBtn">Sign Out</button>
         </form>
       </div>
-    </div>
+    </section>
+  </main>
 
-  </div>
-</div>
-
-<script src="/script.js"></script>
+  <script src="/script.js"></script>
 </body>
 </html>

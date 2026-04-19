@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Arena Lobby</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/lobby.css">
 </head>
 <body>
   <main class="shell">
-    <section class="hero">
-      <div>
-        <p class="eyebrow">Phase 3</p>
-        <h1>The Synchronized Arena</h1>
-        <p class="subcopy">Live lobby, instant challenges, isolated rooms, and server-authoritative Tic-Tac-Toe over WebSockets.</p>
+    <section class="topbar">
+      <div class="hero-copy">
+        <p class="eyebrow">Arena Lobby</p>
+        <h1>Lobby</h1>
       </div>
-      <div class="hero-card">
-        <p class="label">Signed in as</p>
+
+      <aside class="hero-card">
         <div class="identity">
           <div class="avatar" id="myAvatar">?</div>
           <div>
@@ -23,21 +23,22 @@
             <p id="myUid">UID</p>
           </div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 16px;">
-          <a href="/leaderboard" class="primary-btn" style="text-decoration: none; text-align: center; flex: 1;">Leaderboard</a>
-          <form action="/logout" method="POST" style="flex: 1;">
-            <button class="ghost-btn" type="submit" style="width: 100%;">Sign Out</button>
+
+        <div class="action-row">
+          <a href="/leaderboard" class="primary-btn">Leaderboard</a>
+          <form action="/logout" method="POST">
+            <button class="ghost-btn" type="submit">Sign Out</button>
           </form>
         </div>
-      </div>
+      </aside>
     </section>
 
     <section class="status-bar">
       <div class="status-pill">
         <span class="dot" id="socketDot"></span>
-        <span id="socketStatus">Connecting to live lobby…</span>
+        <span id="socketStatus">Connecting to live lobby...</span>
       </div>
-      <div class="status-pill">
+      <div class="status-pill emphasis">
         <span id="onlineCount">0</span>
         <span>players online</span>
       </div>
@@ -45,11 +46,11 @@
 
     <section class="lobby">
       <div class="section-head">
-        <h3>Live Presence Grid</h3>
-        <p>Every authenticated player updates here in real time.</p>
+        <h3>Players</h3>
       </div>
+
       <div class="grid" id="playersGrid"></div>
-      <div class="empty" id="emptyState" hidden>No other players are online yet. Stay in the lobby and the grid will update automatically.</div>
+      <div class="empty" id="emptyState" hidden>No other players online.</div>
     </section>
   </main>
 
@@ -58,8 +59,8 @@
   <div class="modal-backdrop" id="challengeModal" hidden>
     <div class="modal">
       <p class="eyebrow">Incoming Challenge</p>
-      <h2 id="challengeTitle">A player wants to duel.</h2>
-      <p id="challengeText">Accept to open a private room for both of you.</p>
+      <h2 id="challengeTitle">A player challenged you.</h2>
+      <p id="challengeText">Accept to open a private room for both players.</p>
       <div class="modal-actions">
         <button class="primary-btn" id="acceptChallengeBtn" type="button">Accept</button>
         <button class="ghost-btn" id="declineChallengeBtn" type="button">Decline</button>

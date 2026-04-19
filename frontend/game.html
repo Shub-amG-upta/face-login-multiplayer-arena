@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Arena Match</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/game.css">
 </head>
 <body>
-  <main class="match-shell">
+  <main class="shell">
     <section class="topbar">
       <div>
-        <p class="eyebrow">Private Room</p>
-        <h1 id="roomHeading">Synchronizing match…</h1>
+        <p class="eyebrow">Private Match</p>
+        <h1 id="roomHeading">Room...</h1>
       </div>
       <a class="ghost-link" href="/lobby">Back to lobby</a>
     </section>
@@ -19,32 +20,34 @@
     <section class="arena">
       <aside class="player-panel" id="playerA">
         <p class="panel-label">Player X</p>
-        <h2 id="playerAName">Waiting…</h2>
+        <h2 id="playerAName">Waiting...</h2>
         <p id="playerAUid">UID</p>
       </aside>
 
       <section class="board-panel">
         <div class="status-box">
-          <p class="eyebrow">Match State</p>
-          <h2 id="statusText">Connecting to room…</h2>
-          <p id="turnText">The server will validate every move.</p>
+          <h2 id="statusText">Connecting to room...</h2>
+          <p id="turnText">Waiting...</p>
         </div>
-        <div class="board" id="board">
-          <button class="cell" data-index="0" type="button"></button>
-          <button class="cell" data-index="1" type="button"></button>
-          <button class="cell" data-index="2" type="button"></button>
-          <button class="cell" data-index="3" type="button"></button>
-          <button class="cell" data-index="4" type="button"></button>
-          <button class="cell" data-index="5" type="button"></button>
-          <button class="cell" data-index="6" type="button"></button>
-          <button class="cell" data-index="7" type="button"></button>
-          <button class="cell" data-index="8" type="button"></button>
+
+        <div class="board-wrap">
+          <div class="board" id="board">
+            <button class="cell" data-index="0" type="button"></button>
+            <button class="cell" data-index="1" type="button"></button>
+            <button class="cell" data-index="2" type="button"></button>
+            <button class="cell" data-index="3" type="button"></button>
+            <button class="cell" data-index="4" type="button"></button>
+            <button class="cell" data-index="5" type="button"></button>
+            <button class="cell" data-index="6" type="button"></button>
+            <button class="cell" data-index="7" type="button"></button>
+            <button class="cell" data-index="8" type="button"></button>
+          </div>
         </div>
       </section>
 
       <aside class="player-panel" id="playerB">
         <p class="panel-label">Player O</p>
-        <h2 id="playerBName">Waiting…</h2>
+        <h2 id="playerBName">Waiting...</h2>
         <p id="playerBUid">UID</p>
       </aside>
     </section>
