@@ -25,8 +25,12 @@ Flask, Flask-Sock, MySQL, MongoDB, `face_recognition`, HTML, CSS, JavaScript
 ## Database Setup
 Create MySQL database and table:
 
-## drive link 
-#### https://drive.google.com/file/d/1MQw24Zoe_7d0vvM201iFijdQS3W6royT/view?usp=sharing
+
+## AI links
+### claude(free version)
+##### [https://drive.google.com/file/d/1MQw24Zoe_7d0vvM201iFijdQS3W6royT/view?usp=sharing](https://drive.google.com/drive/folders/1NX7LECgXFdHdSHn184bfE2kQmVUY2gLj?usp=sharing)
+### gemini 
+##### https://gemini.google.com/share/79da34b4acd0
 
 
 ### TO RUN THE PROJECT
