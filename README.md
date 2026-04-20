@@ -12,3 +12,9 @@ Good luck, have fun!
 
 # drive link 
 # https://drive.google.com/file/d/1MQw24Zoe_7d0vvM201iFijdQS3W6royT/view?usp=sharing
+
+
+
+# to run 
+## caching and web scraping uv run scraper.py
+## running the server uv run app.py
