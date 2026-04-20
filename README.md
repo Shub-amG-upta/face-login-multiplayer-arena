@@ -25,6 +25,16 @@ Flask, Flask-Sock, MySQL, MongoDB, `face_recognition`, HTML, CSS, JavaScript
 ## Database Setup
 Create MySQL database and table:
 
+## drive link 
+#### https://drive.google.com/file/d/1MQw24Zoe_7d0vvM201iFijdQS3W6royT/view?usp=sharing
+
+
+### TO RUN THE PROJECT
+#### caching and web scraping 
+###### uv run scraper.py
+#### running the server 
+###### uv run app.py
+
 ```sql
 CREATE DATABASE arena;
 USE arena;
@@ -37,11 +47,7 @@ CREATE TABLE users (
 
 
 
-# drive link 
-# https://drive.google.com/file/d/1MQw24Zoe_7d0vvM201iFijdQS3W6royT/view?usp=sharing
 
 
 
-# to run 
-## caching and web scraping uv run scraper.py
-## running the server uv run app.py
+
